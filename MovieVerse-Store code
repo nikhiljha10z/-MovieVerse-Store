@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 MovieVerse Store</title>
+<style>
+    /* Global Styling */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(120deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+        background: #141E30;
+        text-align: center;
+        padding: 20px 10px;
+        color: #fff;
+        font-size: 2em;
+        font-weight: 700;
+        letter-spacing: 1px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    }
+
+    /* Search Bar */
+    #searchBar {
+        display: flex;
+        justify-content: center;
+        margin: 20px auto;
+    }
+    #searchInput {
+        width: 60%;
+        padding: 10px 15px;
+        border-radius: 50px;
+        border: none;
+        font-size: 1em;
+        outline: none;
+        background: #1b2735;
+        color: white;
+        box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+
+    /* Section Titles */
+    section {
+        margin: 40px;
+    }
+    h2 {
+        color: #ff4b5c;
+        font-size: 1.8em;
+        margin-bottom: 15px;
+        border-left: 6px solid #ff4b5c;
+        padding-left: 10px;
+        text-transform: uppercase;
+    }
+
+    /* Movie Grid */
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 25px;
+    }
+
+    /* Movie Card */
+    .movie {
+        background: #1b2735;
+        border-radius: 15px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        box-shadow: 0 0 12px rgba(0,0,0,0.4);
+    }
+
+    .movie:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+
+    .movie img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-bottom: 2px solid #ff4b5c;
+    }
+
+    .movie .info {
+        padding: 15px;
+        text-align: center;
+    }
+
+    .movie .title {
+        font-weight: 600;
+        font-size: 1.1em;
+        margin-bottom: 8px;
+    }
+
+    .rating {
+        color: #FFD369;
+        font-size: 0.9em;
+        font-weight: bold;
+    }
+
+    /* Modal (Details Page) */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(6px);
+    }
+
+    .modal-content {
+        background: #14213d;
+        padding: 25px;
+        border-radius: 15px;
+        width: 80%;
+        max-width: 850px;
+        position: relative;
+        box-shadow: 0 0 25px rgba(255,75,92,0.4);
+        display: flex;
+        gap: 25px;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .close-btn {
+        position: absolute;
+        right: 15px;
+        top: 10px;
+        font-size: 1.8em;
+        cursor: pointer;
+        color: #ff4b5c;
+    }
+
+    .modal-content img {
+        width: 250px;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .modal-text {
+        flex: 1;
+    }
+
+    .modal-text h3 {
+        color: #FFD369;
+        margin-bottom: 10px;
+        font-size: 1.6em;
+    }
+
+    .modal-text p {
+        margin-bottom: 8px;
+        line-height: 1.6;
+    }
+
+    .highlight { color: #ff4b5c; font-weight: 600; }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+</style>
+</head>
+<body>
+
+<header>🎥 MovieVerse Store</header>
+
+<div id="searchBar">
+    <input type="text" id="searchInput" placeholder="🔍 Search for a movie...">
+</div>
+
+<section id="action">
+    <h2>Action</h2>
+    <div class="movie-grid" id="action-grid"></div>
+</section>
+
+<section id="sci-fi">
+    <h2>Science Fiction</h2>
+    <div class="movie-grid" id="sci-fi-grid"></div>
+</section>
+
+<section id="drama">
+    <h2>Drama</h2>
+    <div class="movie-grid" id="drama-grid"></div>
+</section>
+
+<section id="animation">
+    <h2>Animation</h2>
+    <div class="movie-grid" id="animation-grid"></div>
+</section>
+
+<!-- Movie Details Modal -->
+<div class="modal" id="movieModal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <img id="moviePoster" src="" alt="Movie Poster">
+        <div class="modal-text" id="movieDetails"></div>
+    </div>
+</div>
+
+<script>
+const movies = {
+    "action": [
+        {
+            title: "John Wick: Chapter 4",
+            rating: 7.8,
+            img: "https://images.justwatch.com/poster/304195811/s718/john-wick-chapter-4.jpg",
+            info: "With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.",
+            cast: "Keanu Reeves, Donnie Yen, Bill Skarsgård",
+            country: "USA",
+            budget: "$100 million",
+            collection: "$432 million",
+            awards: "Won 1 Critics Choice Award",
+            facts: "Most physically demanding film of the franchise."
+        },
+        {
+            title: "Mad Max: Fury Road",
+            rating: 8.1,
+            img: "https://upload.wikimedia.org/wikipedia/en/6/6e/Mad_Max_Fury_Road.jpg",
+            info: "In a post-apocalyptic wasteland, Max helps a rebel against a tyrant.",
+            cast: "Tom Hardy, Charlize Theron",
+            country: "Australia",
+            budget: "$150 million",
+            collection: "$375 million",
+            awards: "Won 6 Oscars",
+            facts: "Filmed mostly in Namibia desert."
+        }
+    ],
+    "sci-fi": [
+        {
+            title: "Inception",
+            rating: 8.8,
+            img: "https://images.justwatch.com/poster/305324947/s718/inception.jpg",
+            info: "A thief steals corporate secrets through dream-sharing technology.",
+            cast: "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page",
+            country: "USA",
+            budget: "$160 million",
+            collection: "$836 million",
+            awards: "Won 4 Oscars",
+            facts: "The spinning hallway fight scene took weeks to film."
+        },
+        {
+            title: "Interstellar",
+            rating: 8.6,
+            img: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg",
+            info: "A team travels through a wormhole in space to ensure humanity's survival.",
+            cast: "Matthew McConaughey, Anne Hathaway",
+            country: "USA",
+            budget: "$165 million",
+            collection: "$677 million",
+            awards: "Won 1 Oscar",
+            facts: "The black hole visuals were based on real astrophysics equations."
+        }
+    ],
+    "drama": [
+        {
+            title: "The Shawshank Redemption",
+            rating: 9.3,
+            img: "https://upload.wikimedia.org/wikipedia/en/8/81/ShawshankRedemptionMoviePoster.jpg",
+            info: "Two imprisoned men bond over years, finding solace and redemption.",
+            cast: "Tim Robbins, Morgan Freeman",
+            country: "USA",
+            budget: "$25 million",
+            collection: "$73 million",
+            awards: "Nominated for 7 Oscars",
+            facts: "The oak tree in the final scene became a real tourist attraction."
+        },
+        {
+            title: "Parasite",
+            rating: 8.5,
+            img: "https://upload.wikimedia.org/wikipedia/en/5/53/Parasite_%282019_film%29.png",
+            info: "A poor family schemes to become employed by a wealthy one.",
+            cast: "Song Kang-ho, Lee Sun-kyun",
+            country: "South Korea",
+            budget: "$11 million",
+            collection: "$266 million",
+            awards: "Won 4 Oscars including Best Picture",
+            facts: "First non-English film to win Best Picture."
+        }
+    ],
+    "animation": [
+        {
+            title: "Spider-Man: Across the Spider-Verse",
+            rating: 8.7,
+            img: "https://images.justwatch.com/poster/305309017/s718/spider-man-into-the-spider-verse-2.jpg",
+            info: "Miles Morales embarks on a multiverse adventure.",
+            cast: "Shameik Moore, Hailee Steinfeld",
+            country: "USA",
+            budget: "$100 million",
+            collection: "$690 million",
+            awards: "Won 2 Annie Awards",
+            facts: "Contains over 240 unique animation styles."
+        },
+        {
+            title: "Coco",
+            rating: 8.4,
+            img: "https://lumiere-a.akamaihd.net/v1/images/p_coco_19736_fd5fa537.jpeg?region=0%2C0%2C540%2C810",
+            info: "A boy who loves music enters the Land of the Dead to find his great-great-grandfather.",
+            cast: "Anthony Gonzalez, Gael García Bernal",
+            country: "USA",
+            budget: "$175 million",
+            collection: "$807 million",
+            awards: "Won 2 Oscars",
+            facts: "Inspired by Mexican Día de los Muertos traditions."
+        }
+    ]
+};
+
+for (const genre in movies) {
+    const grid = document.getElementById(`${genre}-grid`);
+    movies[genre].forEach(movie => {
+        const div = document.createElement('div');
+        div.className = 'movie';
+        div.innerHTML = `
+            <img src="${movie.img}" alt="${movie.title}">
+            <div class="info">
+                <div class="title">${movie.title}</div>
+                <div class="rating">⭐ ${movie.rating}</div>
+            </div>
+        `;
+        div.addEventListener('click', () => showDetails(movie));
+        grid.appendChild(div);
+    });
+}
+
+const modal = document.getElementById('movieModal');
+const movieDetails = document.getElementById('movieDetails');
+const moviePoster = document.getElementById('moviePoster');
+const closeBtn = document.querySelector('.close-btn');
+
+function showDetails(movie) {
+    moviePoster.src = movie.img;
+    movieDetails.innerHTML = `
+        <h3>${movie.title}</h3>
+        <p><span class="highlight">IMDb Rating:</span> ⭐ ${movie.rating}</p>
+        <p><span class="highlight">About:</span> ${movie.info}</p>
+        <p><span class="highlight">Cast:</span> ${movie.cast}</p>
+        <p><span class="highlight">Country:</span> ${movie.country}</p>
+        <p><span class="highlight">Budget:</span> ${movie.budget}</p>
+        <p><span class="highlight">Box Office:</span> ${movie.collection}</p>
+        <p><span class="highlight">Awards:</span> ${movie.awards}</p>
+        <p><span class="highlight">Fun Fact:</span> ${movie.facts}</p>
+    `;
+    modal.style.display = 'flex';
+}
+
+closeBtn.onclick = () => modal.style.display = 'none';
+window.onclick = e => { if (e.target == modal) modal.style.display = 'none'; };
+
+/* Search functionality */
+document.getElementById("searchInput").addEventListener("input", function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll(".movie").forEach(card => {
+        const title = card.querySelector(".title").textContent.toLowerCase();
+        card.style.display = title.includes(query) ? "block" : "none";
+    });
+});
+</script>
+</body>
+</html>
